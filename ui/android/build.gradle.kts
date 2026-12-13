@@ -1,11 +1,3 @@
-buildscript {
-    dependencies {
-        classpath("org.jetbrains.kotlin:kotlin-gradle-plugin:2.4.20")
-    }
-}
-plugins {
-    id("com.android.application") version "9.3.1" apply false
-}
 allprojects {
     repositories {
         google()
@@ -14,9 +6,9 @@ allprojects {
 }
 
 val newBuildDir: Directory =
-        rootProject.layout.buildDirectory
-                .dir("../../build")
-                .get()
+    rootProject.layout.buildDirectory
+        .dir("../../build")
+        .get()
 rootProject.layout.buildDirectory.value(newBuildDir)
 
 subprojects {
@@ -27,6 +19,6 @@ subprojects {
     project.evaluationDependsOn(":app")
 }
 
-tasks.register < Delete > ("clean") {
+tasks.register<Delete>("clean") {
     delete(rootProject.layout.buildDirectory)
 }
