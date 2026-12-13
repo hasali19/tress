@@ -1,10 +1,10 @@
 import java.io.FileInputStream
 import java.util.Properties
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     id("com.android.application")
-    id("kotlin-android")
-    // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
+    // The Flutter Gradle Plugin must be applied after the Android Gradle plugin.
     id("dev.flutter.flutter-gradle-plugin")
 }
 
@@ -16,16 +16,12 @@ if (keystorePropertiesFile.exists()) {
 
 android {
     namespace = "dev.hasali.tress"
-    compileSdk = flutter.compileSdkVersion
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_11
-        targetCompatibility = JavaVersion.VERSION_11
-    }
-
-    kotlinOptions {
-        jvmTarget = JavaVersion.VERSION_11.toString()
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
     }
 
     defaultConfig {
@@ -36,7 +32,7 @@ android {
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
-        manifestPlaceholders += mapOf("appAuthRedirectScheme" to "dev.hasali.tress")
+        manifestPlaceholders += mapOf("oidcRedirectScheme" to "dev.hasali.tress")
     }
 
     signingConfigs {
@@ -52,13 +48,17 @@ android {
         debug {
             isDebuggable = true
             applicationIdSuffix = ".debug"
-            resValue("string", "app_name", "Tress (d)")
         }
 
         release {
             signingConfig = signingConfigs.getByName("release")
-            resValue("string", "app_name", "Tress")
         }
+    }
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget = JvmTarget.JVM_17
     }
 }
 
@@ -74,5 +74,5 @@ configurations.all {
 
 dependencies {
     implementation("org.unifiedpush.android:connector:3.1.2")
-    implementation("org.unifiedpush.android:embedded-fcm-distributor:3.0.0")
+    implementation("org.unifiedpush.android:embedded-fcm-distributor:3.1.0")
 }
