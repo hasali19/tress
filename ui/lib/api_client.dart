@@ -5,6 +5,7 @@ import 'models.dart';
 
 class ApiClient {
   static const _baseUrl = 'https://tress.hasali.uk/api';
+  static const _retriedKey = 'auth_retried';
 
   final Dio _dio = Dio();
 
@@ -13,11 +14,31 @@ class ApiClient {
       _dio.interceptors.add(
         InterceptorsWrapper(
           onRequest: (options, handler) async {
-            final token = authService.idToken;
+            final token = await authService.getAccessToken(
+              forceRefresh: options.extra[_retriedKey] == true,
+            );
             if (token != null) {
               options.headers['Authorization'] = 'Bearer $token';
+            } else {
+              options.headers.remove('Authorization');
             }
             handler.next(options);
+          },
+          onError: (error, handler) async {
+            final options = error.requestOptions;
+            if (error.response?.statusCode != 401 ||
+                options.extra[_retriedKey] == true) {
+              return handler.next(error);
+            }
+
+            // The token may have been revoked or expired early. Force a
+            // refresh and retry once.
+            options.extra[_retriedKey] = true;
+            try {
+              handler.resolve(await _dio.fetch(options));
+            } on DioException catch (e) {
+              handler.next(e);
+            }
           },
         ),
       );

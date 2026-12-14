@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:oidc/oidc.dart';
 import 'package:oidc_default_store/oidc_default_store.dart';
 
@@ -29,7 +31,19 @@ class AuthService {
 
   bool get isAuthenticated => _manager.currentUser != null;
 
-  String? get idToken => _manager.currentUser?.token.idToken;
+  Future<String?> getAccessToken({bool forceRefresh = false}) async {
+    try {
+      return await _manager.getAccessToken(forceRefresh: forceRefresh);
+    } catch (e, st) {
+      log(
+        'Failed to get access token',
+        name: 'tress.auth',
+        error: e,
+        stackTrace: st,
+      );
+      return null;
+    }
+  }
 
   Stream<OidcUser?> get userChanges => _manager.userChanges();
 
@@ -39,21 +53,5 @@ class AuthService {
 
   Future<void> logout() async {
     await _manager.logout();
-  }
-
-  /// Attempts a silent, non-interactive token refresh using the cached
-  /// refresh token. Used by the background push isolate, which has no way
-  /// to run an interactive login flow. Best-effort: falls back to whatever
-  /// is cached if refresh isn't possible (e.g. offline, no refresh token).
-  Future<void> tryRefresh() async {
-    if (_manager.currentUser == null) {
-      return;
-    }
-
-    try {
-      await _manager.refreshToken();
-    } catch (_) {
-      // Ignore; requests will use whatever token is currently cached.
-    }
   }
 }

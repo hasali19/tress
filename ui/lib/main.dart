@@ -58,10 +58,6 @@ void main(List<String> args) async {
 Future<ApiClient> _initBackgroundApiClient() async {
   final config = await ApiClient().getConfig();
   final authService = await _initAuthService(config);
-  // No user is present to complete an interactive login from this headless
-  // background isolate, so just silently refresh whatever session the
-  // foreground app already established, if any.
-  await authService?.tryRefresh();
   return ApiClient(authService: authService);
 }
 
