@@ -39,7 +39,7 @@ void main(List<String> args) async {
   if (authService != null) {
     GetIt.instance.registerSingleton<AuthService>(authService);
 
-    if (!authService.isAuthenticated) {
+    if (await authService.getAccessToken() == null) {
       await authService.login();
     }
   }
