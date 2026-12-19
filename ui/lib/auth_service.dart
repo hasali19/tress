@@ -1,5 +1,4 @@
-import 'dart:developer';
-
+import 'package:flutter/foundation.dart';
 import 'package:oidc/oidc.dart';
 import 'package:oidc_default_store/oidc_default_store.dart';
 
@@ -29,18 +28,11 @@ class AuthService {
     return service;
   }
 
-  bool get isAuthenticated => _manager.currentUser != null;
-
   Future<String?> getAccessToken({bool forceRefresh = false}) async {
     try {
       return await _manager.getAccessToken(forceRefresh: forceRefresh);
     } catch (e, st) {
-      log(
-        'Failed to get access token',
-        name: 'tress.auth',
-        error: e,
-        stackTrace: st,
-      );
+      debugPrint('Failed to get access token: $e\n$st');
       return null;
     }
   }
