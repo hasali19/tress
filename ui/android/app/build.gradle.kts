@@ -73,6 +73,6 @@ configurations.all {
 }
 
 dependencies {
-    implementation("org.unifiedpush.android:connector:3.1.2")
+    implementation("org.unifiedpush.android:connector:3.3.6")
     implementation("org.unifiedpush.android:embedded-fcm-distributor:3.1.0")
 }
